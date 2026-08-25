@@ -1,0 +1,42 @@
+{
+  "name": "agenttrace",
+  "version": "0.0.1",
+  "description": "htop for your CLI coding agents — live cost, tokens, tool-use and session timelines",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ge-nix/agenttrace.git"
+  },
+  "type": "module",
+  "bin": {
+    "agenttrace": "./dist/cli.js"
+  },
+  "main": "./dist/cli.js",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint src",
+    "test": "node --test",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "cli",
+    "tui",
+    "observability",
+    "claude-code",
+    "coding-agents",
+    "tokens",
+    "cost"
+  ],
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "eslint": "^9.9.0",
+    "typescript-eslint": "^8.0.0",
+    "typescript": "^5.5.0"
+  }
+}
