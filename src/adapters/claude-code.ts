@@ -231,6 +231,16 @@ export class ClaudeCodeAdapter implements Adapter {
         const ev = parseLedgerLine(obj);
         if (ev && ev.type === "usage" && ev.sessionId === sessionId) yield ev;
       }
+      // The ledger carries no tool-call data — pull tool events from the transcript,
+      // if this session also has one, so hive sessions still show tool-call counts.
+      const transcript = this.transcriptPath.get(sessionId);
+      if (transcript) {
+        for await (const obj of streamJsonl(transcript, { follow: opts?.follow })) {
+          for (const ev of parseTranscriptLine(obj, sessionId)) {
+            if (ev.type === "tool") yield ev;
+          }
+        }
+      }
       return;
     }
 
