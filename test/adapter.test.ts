@@ -1,7 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseLedgerLine, parseLogLine, parseTranscriptLine } from "../dist/adapters/claude-code.js";
+import {
+  parseLedgerLine,
+  parseLogLine,
+  parseTranscriptLine,
+} from "../dist/adapters/claude-code.js";
 import { estimateUsd, priceFor } from "../dist/pricing.js";
+import type { TraceEvent } from "../dist/types.js";
 
 test("parseLedgerLine maps a hive ledger row to a usage event with authoritative usd", () => {
   const ev = parseLedgerLine({
@@ -15,7 +20,7 @@ test("parseLedgerLine maps a hive ledger row to a usage event with authoritative
     model: "claude-opus-4-8",
     usd: 0.5,
   });
-  assert.equal(ev.type, "usage");
+  assert.ok(ev && ev.type === "usage");
   assert.equal(ev.sessionId, "abc");
   assert.equal(ev.usd, 0.5);
   assert.deepEqual(ev.tokens, { input: 10, output: 20, cacheRead: 5, cacheCreation: 7 });
@@ -54,15 +59,15 @@ test("parseTranscriptLine extracts usage + tool events from an assistant message
       ],
     },
   };
-  const events = parseTranscriptLine(line, "s2");
+  const events: TraceEvent[] = parseTranscriptLine(line, "s2");
   assert.equal(events.length, 3);
   const usage = events[0];
-  assert.equal(usage.type, "usage");
+  assert.ok(usage.type === "usage");
   assert.equal(usage.model, "claude-sonnet-5");
   assert.deepEqual(usage.tokens, { input: 100, output: 50, cacheRead: 30, cacheCreation: 8 });
   assert.equal(usage.usd, undefined); // no source cost -> core estimates later
   assert.deepEqual(
-    events.slice(1).map((e) => e.tool),
+    events.slice(1).map((e) => (e.type === "tool" ? e.tool : null)),
     ["Bash", "Read"],
   );
   // never retain content
